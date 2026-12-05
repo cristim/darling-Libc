@@ -22,6 +22,7 @@
  */
 
 #include <TargetConditionals.h>
+#include "darling_abort_trace.h"
 #include <uuid/uuid.h>
 #include <sys/types.h>
 #include <sys/sysctl.h>
@@ -236,6 +237,7 @@ os_crash_callback_t _os_crash_callback = NULL;
 __attribute__((always_inline))
 static inline void
 _os_crash_impl(const char *message) {
+	DARLING_ABORT_TRACE("os_crash", message);
 	os_set_crash_message(message);
 #if !TARGET_OS_DRIVERKIT
 	if (!_os_crash_callback) {

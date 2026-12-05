@@ -50,6 +50,7 @@ __FBSDID("$FreeBSD: src/lib/libc/stdlib/abort.c,v 1.11 2007/01/09 00:28:09 imp E
 #include "un-namespace.h"
 
 #include "libc_private.h"
+#include "darling_abort_trace.h"
 
 #if __has_include(<CrashReporterClient.h>)
 #include <CrashReporterClient.h>
@@ -71,6 +72,7 @@ abort()
 
 	if (!CRGetCrashLogMessage())
 		CRSetCrashLogMessage("abort() called");
+	DARLING_ABORT_TRACE("abort", CRGetCrashLogMessage());
 
 	/*
 	 * Fetch pthread_self() now, before we start masking signals.
@@ -136,6 +138,7 @@ __abort()
 
 	if (!CRGetCrashLogMessage())
 		CRSetCrashLogMessage("__abort() called");
+	DARLING_ABORT_TRACE("__abort", CRGetCrashLogMessage());
 	act.sa_handler = SIG_DFL;
 	act.sa_flags = 0;
 	sigfillset(&act.sa_mask);
@@ -183,6 +186,7 @@ abort_report_np(const char *fmt, ...)
 		CRSetCrashLogMessage(_simple_string(s));
 	} else
 		CRSetCrashLogMessage(fmt); /* the format string is better than nothing */
+	DARLING_ABORT_TRACE("abort_report_np", s ? _simple_string(s) : fmt);
 	abort();
 }
 #pragma clang diagnostic pop
